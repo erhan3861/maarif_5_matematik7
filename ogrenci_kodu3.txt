@@ -1,0 +1,226 @@
+<!-- ============================================================
+   ♻️ DÖNÜŞÜM İSTASYONU - ÖĞRENCİ KODU
+   📌 Konu: İki işlemli kurallar ve fonksiyonlar
+   
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dönüşüm İstasyonu - Kodlama Pratiği</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #1a1a2e;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        h2 { color: #00d2d3; }
+
+        /* ===== MAKİNE GÖRSELİ ===== */
+        .makine {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 20px;
+        }
+        .kutu {
+            width: 60px; height: 60px;
+            border: 2px solid #00d2d3;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            background: rgba(0, 210, 211, 0.1);
+        }
+        .ok { font-size: 24px; color: #8395a7; }
+        .islem-kutu {
+            background: #2d3436;
+            border: 2px solid #ff9f43;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-family: monospace;
+            color: #ff9f43;
+            font-size: 18px;
+        }
+
+        /* ===== TABLO ===== */
+        table {
+            border-collapse: collapse;
+            margin: 15px;
+        }
+        th, td {
+            border: 1px solid #555;
+            padding: 10px 20px;
+            text-align: center;
+        }
+        th { background: rgba(0, 210, 211, 0.2); color: #00d2d3; }
+
+        .bilgi {
+            background: rgba(0, 210, 211, 0.15);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border-left: 4px solid #00d2d3;
+            max-width: 500px;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+
+        button {
+            background: #00d2d3;
+            color: #1a1a2e;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+        }
+        button:hover { background: #00b4b5; }
+
+        input {
+            background: #2d3436;
+            border: 2px solid #00d2d3;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 18px;
+            width: 80px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>♻️ Dönüşüm İstasyonu - Fonksiyonlar</h2>
+
+    <div class="makine">
+        <div class="kutu" id="girdiGorsel">?</div>
+        <span class="ok">→</span>
+        <div class="islem-kutu" id="formulGorsel">f(x) = ?</div>
+        <span class="ok">→</span>
+        <div class="kutu" id="ciktiGorsel" style="border-color:#2ecc71;color:#2ecc71;">?</div>
+    </div>
+
+    <table id="tablo">
+        <tr><th>Girdi (x)</th><th>Çıktı f(x)</th></tr>
+    </table>
+
+    <div style="display:flex;align-items:center;gap:10px;margin:10px;">
+        <span>Girdi:</span>
+        <input type="number" id="yeniGirdi" value="5">
+        <button onclick="hesapla()">DÖNÜŞTÜR</button>
+    </div>
+
+    <div>
+        <button onclick="kuralDegistir(2, 3)">2x + 3</button>
+        <button onclick="kuralDegistir(3, -1)">3x - 1</button>
+        <button onclick="kuralDegistir(4, 5)">4x + 5</button>
+    </div>
+
+    <div class="bilgi" id="aciklama">Bir kural butonu seçip dönüştür!</div>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: FONKSİYON NEDİR?
+    // ============================================================
+    // Fonksiyon = Girdi alıp, işlem yapıp, çıktı veren yapı
+    // Matematikte: f(x) = ax + b
+    // Programlamada: function fonksiyonAdi(x) { return sonuc; }
+
+    let carpan = 2;   // a değeri
+    let eklenen = 3;  // b değeri
+
+    // ============================================================
+    // 📚 BÖLÜM 2: DÖNÜŞTÜRME FONKSİYONU
+    // ============================================================
+
+    // Bu fonksiyon bir sayıyı kurala göre dönüştürür
+    function donustur(x) {
+        // return = Fonksiyonun sonucunu geri döndürür
+        return (x * carpan) + eklenen;
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 3: KURAL DEĞİŞTİRME
+    // ============================================================
+
+    function kuralDegistir(yeniCarpan, yeniEklenen) {
+        carpan = yeniCarpan;
+        eklenen = yeniEklenen;
+
+        // Formül görselini güncelle
+        let isaret = eklenen >= 0 ? '+' : '-';
+        document.getElementById('formulGorsel').innerText = 
+            `f(x) = ${carpan}x ${isaret} ${Math.abs(eklenen)}`;
+
+        // Tabloyu oluştur
+        const tablo = document.getElementById('tablo');
+        tablo.innerHTML = '<tr><th>Girdi (x)</th><th>Çıktı f(x)</th></tr>';
+
+        let aciklama = `📌 Kural: ${carpan} katının ${Math.abs(eklenen)} ${eklenen >= 0 ? 'fazlası' : 'eksiği'}\n\n`;
+
+        for (let i = 1; i <= 5; i++) {
+            let sonuc = donustur(i);
+            tablo.innerHTML += `<tr><td>${i}</td><td>${sonuc}</td></tr>`;
+            aciklama += `f(${i}) = ${carpan}×${i} ${isaret} ${Math.abs(eklenen)} = ${sonuc}\n`;
+        }
+
+        document.getElementById('aciklama').innerText = aciklama;
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 4: TEK DEĞER HESAPLAMA
+    // ============================================================
+
+    function hesapla() {
+        let girdi = parseInt(document.getElementById('yeniGirdi').value);
+        let cikti = donustur(girdi);
+
+        document.getElementById('girdiGorsel').innerText = girdi;
+        document.getElementById('ciktiGorsel').innerText = cikti;
+    }
+
+    // Başlangıçta ilk kuralı yükle
+    kuralDegistir(2, 3);
+    </script>
+
+    <!-- ============================================================
+    🎯 GÖREVLER (Kodu değiştirerek dene!)
+    ============================================================
+
+    GÖREV 1 (Kolay): Yeni bir kural butonu ekle
+    → kuralDegistir(5, -2) parametreleriyle buton ekle
+    → 5x - 2 kuralının tablosunu incele
+
+    GÖREV 2 (Kolay): Tablo satır sayısını artır
+    → for döngüsünde i <= 5 yerine i <= 10 yaz
+    → 10 satırlık tablo nasıl görünüyor?
+
+    GÖREV 3 (Orta): Çıktı kutusunun rengini sonuca göre değiştir
+    → hesapla() fonksiyonunda cikti hesaplandıktan sonra:
+    → if (cikti > 20) kutu rengini kırmızı yap
+    → else yeşil kalsın
+
+    GÖREV 4 (Orta): Ters fonksiyon yaz
+    → function tersDonustur(y) { return (y - eklenen) / carpan; }
+    → Çıktıdan girdiye geri dön!
+
+    GÖREV 5 (Zor): İki fonksiyonu birleştir
+    → function ciftDonustur(x) { return donustur(donustur(x)); }
+    → f(f(x)) ne verir? Dene!
+
+    ============================================================ -->
+
+</body>
+</html>

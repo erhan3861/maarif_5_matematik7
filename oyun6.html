@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doğa Koruyucusu - Değerlendirme</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Fredoka:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #121212;
+            color: #fff;
+            font-family: 'Fredoka', sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh
+        }
+
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(0deg, transparent 24%, rgba(0, 255, 255, .05) 25%, rgba(0, 255, 255, .05) 26%, transparent 27%, transparent 74%, rgba(0, 255, 255, .05) 75%, rgba(0, 255, 255, .05) 76%, transparent 77%), linear-gradient(90deg, transparent 24%, rgba(0, 255, 255, .05) 25%, rgba(0, 255, 255, .05) 26%, transparent 27%, transparent 74%, rgba(0, 255, 255, .05) 75%, rgba(0, 255, 255, .05) 76%, transparent 77%);
+            background-size: 50px 50px;
+            z-index: -1
+        }
+
+        .hud-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(13, 21, 48, 0.95);
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            border-bottom: 1px solid rgba(0, 210, 211, 0.2)
+        }
+
+        .hud-title {
+            font-family: 'Orbitron';
+            font-size: 0.9rem;
+            color: #00d2d3
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Fredoka';
+            font-size: 0.85rem
+        }
+
+        .hud-btn:hover {
+            background: #00d2d3;
+            color: #000
+        }
+
+        .btn-code {
+            border-color: #a29bfe;
+            color: #a29bfe
+        }
+
+        .btn-code:hover {
+            background: #a29bfe;
+            color: #000
+        }
+
+        .scene-container {
+            width: 100%;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            margin-top: 50px
+        }
+
+        .badge-center {
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 152, 0, 0.1);
+            border-radius: 50%;
+            border: 3px solid #ff9800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            box-shadow: 0 0 25px rgba(255, 152, 0, 0.2);
+            margin-bottom: 20px;
+            position: relative
+        }
+
+        .badge-star {
+            position: absolute;
+            font-size: 1.2rem;
+            color: #ffd700;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transition: 0.5s
+        }
+
+        .question-panel {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 152, 0, 0.3);
+            padding: 25px 35px;
+            border-radius: 15px;
+            text-align: center;
+            min-width: 500px;
+            max-width: 90%
+        }
+
+        .q-title {
+            font-size: 0.9rem;
+            color: #ff9800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-family: 'Orbitron'
+        }
+
+        .q-text {
+            font-size: 1.15rem;
+            color: #c8d6e5;
+            margin-bottom: 20px
+        }
+
+        .options-grid {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap
+        }
+
+        .opt-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid #636e72;
+            color: #fff;
+            padding: 12px 25px;
+            font-size: 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: bold;
+            min-width: 100px
+        }
+
+        .opt-btn:hover {
+            border-color: #ff9800;
+            background: rgba(255, 152, 0, 0.1);
+            color: #ff9800;
+            transform: translateY(-2px)
+        }
+
+        .opt-btn.correct {
+            background: #00b894;
+            border-color: #00b894
+        }
+
+        .opt-btn.wrong {
+            background: #d63031;
+            border-color: #d63031
+        }
+
+        .progress-container {
+            width: 50%;
+            height: 14px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-top: 20px;
+            overflow: hidden;
+            border: 1px solid #555
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff9800, #ff5722);
+            transition: width 0.5s
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000
+        }
+
+        .modal-card {
+            background: #10142b;
+            border-radius: 15px;
+            padding: 22px;
+            max-width: 480px;
+            width: 90%;
+            position: relative;
+            color: #c8d6e5;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-left: 4px solid #ff9800;
+            text-align: center
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: rgba(255, 255, 255, 0.5)
+        }
+
+        .modal-close:hover {
+            color: #f44336
+        }
+
+        .modal-title {
+            font-family: 'Orbitron';
+            color: #ff9800;
+            margin: 0 0 15px 0;
+            font-size: 1.1rem
+        }
+
+        .solution-box {
+            background: rgba(255, 152, 0, 0.1);
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            text-align: left;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.9rem;
+            line-height: 1.6
+        }
+
+        .next-btn {
+            background: #ff9800;
+            color: #10142b;
+            padding: 10px 25px;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: 0.3s
+        }
+
+        .next-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 152, 0, 0.5)
+        }
+
+        .copy-btn {
+            padding: 8px 18px;
+            background: #238636;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Fredoka'
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-grid"></div>
+    <div class="hud-bar">
+        <button class="hud-btn" onclick="menuyeDon()">⌂ MENÜ</button>
+        <span class="hud-title">🛡️ DOĞA KORUYUCUSU</span>
+        <div style="display:flex;gap:8px;">
+            <button class="hud-btn" onclick="openModal('missionModal')">📜 GÖREV</button>
+            <button class="hud-btn btn-code" onclick="openModal('codeModal')">💻 KODLA</button>
+            <button class="hud-btn" onclick="toggleFullScreen()" id="screenBtn">⛶</button>
+        </div>
+    </div>
+
+    <div class="scene-container">
+        <div class="badge-center">
+            🛡️
+            <div class="badge-star" style="top:-15px;left:50%;transform:translateX(-50%);">⭐</div>
+            <div class="badge-star" style="bottom:5px;right:-8px;">⭐</div>
+            <div class="badge-star" style="bottom:5px;left:-8px;">⭐</div>
+        </div>
+
+        <div class="question-panel">
+            <div class="q-title" id="stage-title">AŞAMA 1: EĞİTİM</div>
+            <div class="q-text" id="q-text">Soru yükleniyor...</div>
+            <div class="options-grid" id="opt-grid"></div>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="p-bar"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="missionModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('missionModal')">×</button>
+            <h3 class="modal-title">🛡️ GÖREV: DOĞA KORUYUCUSU</h3>
+            <p><b style="color:#ff9800;">MAT.5.2.3</b> — Tüm örüntü becerilerini test et!</p>
+            <hr style="border-color:rgba(255,255,255,0.1);margin:15px 0;">
+            <p>📌 Sayı, şekil, tablo ve genel kural sorularını doğru cevapla!</p>
+            <p>💡 Her doğru cevap bir yıldız kazandırır!</p>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="codeModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('codeModal')">×</button>
+            <h3 class="modal-title">💻 KOD LABORATUVARI</h3>
+            <p style="font-size:0.85rem;">Değerlendirme programı yazmak ister misin? "Kodu Kopyala" butonuna bas ve
+                Talent14 editörüne yapıştır!</p>
+            <div style="display:flex;justify-content:center;gap:10px;margin-top:15px;">
+                <button class="copy-btn" onclick="kopyala()" style="padding:10px 15px;font-weight:bold;">📄 KODU
+                    KOPYALA</button>
+                <a href="https://app.talent14.com/codeEditor" target="_blank"
+                    style="display:flex;align-items:center;justify-content:center;background:#ff9f43;color:#10142b;border-radius:6px;text-decoration:none;font-size:0.85rem;padding:10px 15px;font-weight:bold;">💻
+                    EDİTÖRDE DENE</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="solutionModal">
+        <div class="modal-card">
+            <h3 class="modal-title">✅ DOĞRU CEVAP!</h3>
+            <div class="solution-box" id="solution-text"></div>
+            <button class="next-btn" onclick="nextLevel()">SONRAKİ AŞAMA ❯</button>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) { document.getElementById(id).style.display = 'flex' }
+        function closeModal(id) { document.getElementById(id).style.display = 'none' }
+        window.onclick = (e) => { if (e.target.classList.contains('modal-overlay')) closeModal(e.target.id) };
+        function menuyeDon() { if (window.parent !== window) window.parent.postMessage({ tip: 'MENUYE_DON' }, '*'); else window.location.href = 'index.html' }
+        function gorevTamamla() { if (window.parent !== window) window.parent.postMessage({ tip: 'GOREV_TAMAM', id: 6, harf: 'Ü' }, '*'); else window.location.href = 'index.html' }
+        function toggleFullScreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { }); else document.exitFullscreen() }
+        document.addEventListener('fullscreenchange', () => { document.getElementById('screenBtn').innerText = document.fullscreenElement ? '↙' : '⛶' });
+        function kopyala() { fetch('ogrenci_kodu6.txt').then(r => r.text()).then(t => { navigator.clipboard.writeText(t).then(() => alert('✅ Kopyalandı!')).catch(() => alert('Hata!')) }).catch(() => alert('Bulunamadı!')) }
+
+        const questions = [
+            { type: "Sayı Örüntüsü", q: "Bir bambu fidanı her hafta 6 cm uzuyor. 1. hafta boyu 10 cm ise, 5. hafta boyu kaç cm olur?", opts: [30, 34, 40], ans: 34, expl: "Başlangıç 10 cm. Her hafta +6 artıyor.<br>1. Hafta: 10<br>2. Hafta: 16<br>3. Hafta: 22<br>4. Hafta: 28<br>5. Hafta: 34" },
+            { type: "Genel Kural", q: "Kuralı '4 katının 2 eksiği' olan örüntünün 3. terimi kaçtır?", opts: [10, 12, 14], ans: 10, expl: "Kural: 4n - 2<br>n=3 için:<br>4 x 3 = 12<br>12 - 2 = 10" },
+            { type: "Şekil Örüntüsü", q: "1. adımda 1, 2. adımda 3, 3. adımda 5 kare var. 10. adımda kaç kare?", opts: [19, 20, 21], ans: 19, expl: "Kural: 2n - 1 (Tek sayılar)<br>10. Adım: 2 x 10 - 1 = 19" },
+            { type: "İki İşlemli Kural", q: "Bir makineye 5 atılınca 17 çıkıyor. 3 atılınca 11 çıkıyor. Kural nedir?", opts: ["3 katının 2 fazlası", "2 katının 7 fazlası", "4 katının 3 eksiği"], ans: "3 katının 2 fazlası", expl: "Girdi: 5 → (5x3)+2 = 17 ✅<br>Girdi: 3 → (3x3)+2 = 11 ✅<br>Diğerleri sağlamaz." },
+            { type: "Son Karar", q: "2n + 5 kuralına göre 50. terim kaçtır?", opts: [100, 105, 150], ans: 105, expl: "Kural: 2n + 5<br>n=50 için:<br>2 x 50 = 100<br>100 + 5 = 105" }
+        ];
+
+        let currentQ = 0; let isLocked = false;
+        function startGame() { currentQ = 0; loadQuestion() }
+
+        function loadQuestion() {
+            if (currentQ >= questions.length) { setTimeout(() => { gorevTamamla() }, 500); return }
+            const Q = questions[currentQ];
+            document.getElementById('stage-title').innerText = `AŞAMA ${currentQ + 1}: ${Q.type.toUpperCase()}`;
+            document.getElementById('q-text').innerText = Q.q;
+
+            let opts = [...Q.opts]; opts.sort(() => Math.random() - 0.5);
+            const grid = document.getElementById('opt-grid'); grid.innerHTML = "";
+            opts.forEach(val => { let btn = document.createElement('button'); btn.className = 'opt-btn'; btn.innerText = val; btn.onclick = () => handleAnswer(btn, val, Q); grid.appendChild(btn) });
+
+            document.getElementById('p-bar').style.width = ((currentQ / questions.length) * 100) + "%";
+            isLocked = false;
+        }
+
+        function handleAnswer(btn, val, Q) {
+            if (isLocked) return; isLocked = true;
+            if (val === Q.ans) {
+                btn.classList.add('correct');
+                document.getElementById('solution-text').innerHTML = Q.expl;
+                const stars = document.querySelectorAll('.badge-star');
+                if (currentQ < stars.length) stars[currentQ].style.opacity = 1;
+                setTimeout(() => { openModal('solutionModal') }, 800);
+            } else {
+                btn.classList.add('wrong');
+                setTimeout(() => { btn.classList.remove('wrong'); isLocked = false }, 1000);
+            }
+        }
+
+        function nextLevel() { closeModal('solutionModal'); currentQ++; loadQuestion() }
+        window.onload = startGame;
+    </script>
+</body>
+
+</html>

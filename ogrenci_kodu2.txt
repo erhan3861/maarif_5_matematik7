@@ -1,0 +1,207 @@
+<!-- ============================================================
+   🌱 AKILLI SERA - ÖĞRENCİ KODU
+   📌 Konu: Şekil örüntüleri ve grid çizimi
+   
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Akıllı Sera - Kodlama Pratiği</title>
+    <style>
+        /* ===== ARKA PLAN VE GENEL STIL ===== */
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #1a1a2e;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        h2 { color: #00d2d3; }
+
+        /* ===== SERA ALANI ===== */
+        .sera-alani {
+            display: flex;           /* Yan yana dizer */
+            gap: 20px;
+            margin: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .adim-kutu {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* ===== BİTKİ GRİDİ ===== */
+        .bitki-grid {
+            display: grid;           /* CSS Grid düzeni */
+            gap: 3px;
+            background: rgba(0, 210, 211, 0.3);
+            padding: 6px;
+            border-radius: 8px;
+        }
+
+        .bitki {
+            width: 22px;
+            height: 22px;
+            background: #00d2d3;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .etiket {
+            color: #8395a7;
+            margin-top: 5px;
+            font-size: 13px;
+        }
+
+        /* ===== BİLGİ KUTUSU ===== */
+        .bilgi {
+            background: rgba(0, 210, 211, 0.15);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border-left: 4px solid #00d2d3;
+            max-width: 500px;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+
+        button {
+            background: #00d2d3;
+            color: #1a1a2e;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+        }
+        button:hover { background: #00b4b5; }
+    </style>
+</head>
+<body>
+
+    <h2>🌱 Akıllı Sera - Şekil Örüntüsü</h2>
+
+    <div class="sera-alani" id="sera"></div>
+
+    <div>
+        <button onclick="sekilOruntusu('kare', 5)">◼️ Kare Örüntüsü</button>
+        <button onclick="sekilOruntusu('dogrusal', 5)">📊 Doğrusal (+2)</button>
+        <button onclick="sekilOruntusu('ucgen', 5)">🔺 Üçgen Sayılar</button>
+    </div>
+
+    <div class="bilgi" id="aciklama">
+        Bir butonuna bas ve şekil örüntüsünü gör!
+    </div>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: ŞEKİL ÖRÜNTÜSÜ FONKSİYONU
+    // ============================================================
+
+    function sekilOruntusu(tip, adimSayisi) {
+        const sera = document.getElementById('sera');
+        sera.innerHTML = '';  // Önceki çizimleri temizle
+
+        let aciklama = `📌 Örüntü Tipi: ${tip}\n\n`;
+
+        // ============================================================
+        // 📚 BÖLÜM 2: FOR DÖNGÜSÜ İLE ADIMLAR
+        // ============================================================
+        
+        for (let adim = 1; adim <= adimSayisi; adim++) {
+            let bitkiSayisi = 0;
+
+            // ============================================================
+            // 📚 BÖLÜM 3: KOŞULLU İFADELER (if - else if - else)
+            // ============================================================
+            // if = Eğer koşul doğruysa çalışır
+            // else if = Önceki koşul yanlışsa ve bu doğruysa çalışır
+
+            if (tip === 'kare') {
+                // Kare örüntüsü: 1, 4, 9, 16, 25...
+                bitkiSayisi = adim * adim;
+            } else if (tip === 'dogrusal') {
+                // Doğrusal örüntü: 2, 4, 6, 8, 10...
+                bitkiSayisi = adim * 2;
+            } else if (tip === 'ucgen') {
+                // Üçgen sayılar: 1, 3, 6, 10, 15...
+                bitkiSayisi = (adim * (adim + 1)) / 2;
+            }
+
+            // Adım kutusunu oluştur
+            let kutu = document.createElement('div');
+            kutu.className = 'adim-kutu';
+
+            // Grid oluştur
+            let grid = document.createElement('div');
+            grid.className = 'bitki-grid';
+
+            // grid-template-columns = Grid'in sütun sayısını belirler
+            let sutun = Math.ceil(Math.sqrt(bitkiSayisi));
+            if (sutun < 1) sutun = 1;
+            grid.style.gridTemplateColumns = `repeat(${sutun}, 1fr)`;
+
+            // İç içe döngü ile bitkileri ekle
+            for (let i = 0; i < bitkiSayisi; i++) {
+                let bitki = document.createElement('div');
+                bitki.className = 'bitki';
+                bitki.innerText = '✾';
+                grid.appendChild(bitki);
+            }
+
+            kutu.appendChild(grid);
+            kutu.innerHTML += `<div class="etiket">${adim}. Adım (${bitkiSayisi})</div>`;
+            sera.appendChild(kutu);
+
+            aciklama += `${adim}. Adım: ${bitkiSayisi} bitki\n`;
+        }
+
+        document.getElementById('aciklama').innerText = aciklama;
+    }
+    </script>
+
+    <!-- ============================================================
+    🎯 GÖREVLER (Kodu değiştirerek dene!)
+    ============================================================
+
+    GÖREV 1 (Kolay): Bitki rengini değiştir
+    → .bitki sınıfındaki background rengini değiştir
+    → '#00d2d3' yerine '#2ecc71' (yeşil) dene
+
+    GÖREV 2 (Kolay): Bitki emojisini değiştir
+    → bitki.innerText = '✾' satırını bul
+    → '✾' yerine '🌿' veya '🌻' yaz
+
+    GÖREV 3 (Orta): Kendi örüntünü yaz
+    → else if blokları altına yeni bir else if ekle
+    → tip === 'bes' için: bitkiSayisi = adim * 5
+    → Yeni buton ekle: sekilOruntusu('bes', 4)
+
+    GÖREV 4 (Orta): Adım sayısını değiştir
+    → Butonlardaki 5 sayısını 8 yap
+    → 8 adımlık kare örüntüsünde son adımda kaç bitki var?
+
+    GÖREV 5 (Zor): Fibonacci örüntüsü ekle
+    → tip === 'fibonacci' koşulu ekle
+    → İpucu: let a=1, b=1; her adımda [a, b] = [b, a+b];
+    → bitkiSayisi = b;
+
+    ============================================================ -->
+
+</body>
+</html>

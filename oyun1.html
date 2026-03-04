@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enerji Deposu - Sayı Örüntüleri</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Fredoka:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #121212;
+            color: #fff;
+            font-family: 'Fredoka', sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(0deg, transparent 24%, rgba(0, 255, 255, .05) 25%, rgba(0, 255, 255, .05) 26%, transparent 27%, transparent 74%, rgba(0, 255, 255, .05) 75%, rgba(0, 255, 255, .05) 76%, transparent 77%), linear-gradient(90deg, transparent 24%, rgba(0, 255, 255, .05) 25%, rgba(0, 255, 255, .05) 26%, transparent 27%, transparent 74%, rgba(0, 255, 255, .05) 75%, rgba(0, 255, 255, .05) 76%, transparent 77%);
+            background-size: 50px 50px;
+            z-index: -1;
+        }
+
+        .hud-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(13, 21, 48, 0.95);
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            border-bottom: 1px solid rgba(0, 210, 211, 0.2);
+        }
+
+        .hud-title {
+            font-family: 'Orbitron';
+            font-size: 0.9rem;
+            color: #00d2d3;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Fredoka';
+            font-size: 0.85rem;
+        }
+
+        .hud-btn:hover {
+            background: #00d2d3;
+            color: #000;
+        }
+
+        .btn-code {
+            border-color: #a29bfe;
+            color: #a29bfe;
+        }
+
+        .btn-code:hover {
+            background: #a29bfe;
+            color: #000;
+        }
+
+        .scene-container {
+            width: 100%;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 5;
+            margin-top: 50px;
+        }
+
+        .battery-container {
+            display: flex;
+            align-items: flex-end;
+            margin-bottom: 20px;
+            gap: 12px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .battery {
+            width: 60px;
+            background: #1e1e2e;
+            border: 3px solid #555;
+            border-radius: 8px;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .battery::after {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: 25%;
+            width: 50%;
+            height: 6px;
+            background: #555;
+            border-radius: 3px 3px 0 0;
+        }
+
+        .charge {
+            width: 100%;
+            background: linear-gradient(to top, #00d2d3, #54a0ff);
+            transition: height 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .charge-val {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            bottom: 3px;
+            font-weight: bold;
+            color: #fff;
+            z-index: 2;
+            font-size: 0.9rem;
+            text-shadow: 0 0 4px #000;
+        }
+
+        .day-label {
+            text-align: center;
+            margin-top: 6px;
+            font-size: 0.75rem;
+            color: #8395a7;
+            font-weight: bold;
+            font-family: 'Orbitron';
+        }
+
+        .question-panel {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid #00d2d3;
+            padding: 15px 30px;
+            border-radius: 12px;
+            text-align: center;
+            min-width: 350px;
+        }
+
+        .pattern-display {
+            font-size: 1.8rem;
+            color: #00d2d3;
+            font-family: 'Orbitron';
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .q-text {
+            font-size: 1rem;
+            color: #c8d6e5;
+            margin-bottom: 15px;
+        }
+
+        .options-grid {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .opt-btn {
+            background: #2d3436;
+            border: 2px solid #636e72;
+            color: #fff;
+            padding: 10px 25px;
+            font-size: 1.2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: 'Orbitron';
+            transition: 0.2s;
+        }
+
+        .opt-btn:hover {
+            background: #636e72;
+            transform: translateY(-2px);
+        }
+
+        .opt-btn.correct {
+            background: #00b894;
+            border-color: #00b894;
+        }
+
+        .opt-btn.wrong {
+            background: #d63031;
+            border-color: #d63031;
+        }
+
+        .progress-container {
+            width: 50%;
+            height: 14px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-top: 15px;
+            overflow: hidden;
+            border: 1px solid #555;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #00d2d3, #54a0ff);
+            transition: width 0.5s;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .modal-card {
+            background: #10142b;
+            border-radius: 15px;
+            padding: 22px;
+            max-width: 480px;
+            width: 90%;
+            position: relative;
+            color: #c8d6e5;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-left: 4px solid #00d2d3;
+            text-align: center;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .modal-close:hover {
+            color: #f44336;
+        }
+
+        .modal-title {
+            font-family: 'Orbitron';
+            color: #00d2d3;
+            margin: 0 0 15px 0;
+            font-size: 1.1rem;
+        }
+
+        .solution-box {
+            background: rgba(0, 210, 211, 0.1);
+            border-left: 4px solid #00d2d3;
+            padding: 15px;
+            text-align: left;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .next-btn {
+            background: #00d2d3;
+            color: #10142b;
+            padding: 10px 25px;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .next-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(0, 210, 211, 0.5);
+        }
+
+        .copy-btn {
+            padding: 8px 18px;
+            background: #238636;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Fredoka';
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-grid"></div>
+
+    <div class="hud-bar">
+        <button class="hud-btn" onclick="menuyeDon()">⌂ MENÜ</button>
+        <span class="hud-title">🔋 ENERJİ DEPOSU</span>
+        <div style="display:flex;gap:8px;">
+            <button class="hud-btn" onclick="openModal('missionModal')">📜 GÖREV</button>
+            <button class="hud-btn btn-code" onclick="openModal('codeModal')">💻 KODLA</button>
+            <button class="hud-btn" onclick="toggleFullScreen()" id="screenBtn">⛶</button>
+        </div>
+    </div>
+
+    <div class="scene-container">
+        <div class="battery-container" id="visual-area"></div>
+
+        <div class="question-panel">
+            <div class="pattern-display" id="pattern-text">5, 10, 15...</div>
+            <div class="q-text" id="q-text">Her gün +5 ekleniyor. 4. Günde ne kadar olur?</div>
+            <div class="options-grid" id="opt-grid"></div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="p-bar"></div>
+        </div>
+    </div>
+
+    <!-- GÖREV MODAL -->
+    <div class="modal-overlay" id="missionModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('missionModal')">×</button>
+            <h3 class="modal-title">🔋 GÖREV: ENERJİ DEPOSU</h3>
+            <p><b style="color:#00d2d3;">MAT.5.2.3</b> — Sayı örüntülerinin kuralını bul ve sonraki adımı tahmin et.</p>
+            <hr style="border-color:rgba(255,255,255,0.1);margin:15px 0;">
+            <p>📌 Her seviyede enerji artış miktarını keşfet ve doğru cevabı seç!</p>
+            <p>💡 Artış sabit ise: Sonuç = Artış × Adım Sayısı</p>
+        </div>
+    </div>
+
+    <!-- KOD MODAL -->
+    <div class="modal-overlay" id="codeModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('codeModal')">×</button>
+            <h3 class="modal-title">💻 KOD LABORATUVARI</h3>
+            <p style="font-size:0.85rem;">Sayı örüntülerini hesaplayan bir program yazmak ister misin? "Kodu Kopyala"
+                butonuna bas ve Talent14 editörüne yapıştır!</p>
+            <div style="display:flex;justify-content:center;gap:10px;margin-top:15px;">
+                <button class="copy-btn" onclick="kopyala()" style="padding:10px 15px;font-weight:bold;">📄 KODU
+                    KOPYALA</button>
+                <a href="https://app.talent14.com/codeEditor" target="_blank"
+                    style="display:flex;align-items:center;justify-content:center;background:#ff9f43;color:#10142b;border-radius:6px;text-decoration:none;font-size:0.85rem;padding:10px 15px;font-weight:bold;">💻
+                    EDİTÖRDE DENE</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÇÖZÜM MODAL -->
+    <div class="modal-overlay" id="solutionModal">
+        <div class="modal-card">
+            <h3 class="modal-title">⚡ ÇÖZÜM YOLU</h3>
+            <div class="solution-box" id="solution-text"></div>
+            <button class="next-btn" onclick="nextLevel()">SONRAKİ SEVİYE ❯</button>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        window.onclick = (e) => { if (e.target.classList.contains('modal-overlay')) closeModal(e.target.id); };
+        function menuyeDon() { if (window.parent !== window) window.parent.postMessage({ tip: 'MENUYE_DON' }, '*'); else window.location.href = 'index.html'; }
+        function gorevTamamla() { if (window.parent !== window) window.parent.postMessage({ tip: 'GOREV_TAMAM', id: 1, harf: 'Ö' }, '*'); else window.location.href = 'index.html'; }
+        function toggleFullScreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { }); else document.exitFullscreen(); }
+        document.addEventListener('fullscreenchange', () => { document.getElementById('screenBtn').innerText = document.fullscreenElement ? '↙' : '⛶'; });
+        function kopyala() { fetch('ogrenci_kodu1.txt').then(r => r.text()).then(t => { navigator.clipboard.writeText(t).then(() => alert('✅ Kopyalandı!')).catch(() => alert('Hata!')); }).catch(() => alert('Bulunamadı!')); }
+
+        const levels = [
+            { start: 5, inc: 5, target: 4, label: "kWh", rule: "Her gün +5 ekleniyor." },
+            { start: 10, inc: 10, target: 5, label: "kWh", rule: "Her gün +10 ekleniyor." },
+            { start: 2, inc: 2, target: 6, label: "V", rule: "Voltaj her adımda +2 artıyor." },
+            { start: 3, inc: 3, target: 5, label: "A", rule: "Akım her saat +3 artıyor." },
+            { start: 20, inc: 20, target: 4, label: "W", rule: "Güç her panelde +20 artıyor." }
+        ];
+
+        let currentLvl = 0;
+        let isLocked = false;
+
+        function startGame() { currentLvl = 0; loadLevel(); }
+
+        function loadLevel() {
+            if (currentLvl >= levels.length) {
+                setTimeout(() => { gorevTamamla(); }, 500);
+                return;
+            }
+
+            const L = levels[currentLvl];
+            const correctAns = L.start * L.target;
+            const container = document.getElementById('visual-area');
+            container.innerHTML = "";
+
+            for (let i = 1; i <= 3; i++) {
+                let val = L.start * i;
+                let hRatio = (val / (L.start * L.target)) * 100;
+                if (hRatio > 100) hRatio = 100;
+                if (hRatio < 15) hRatio = 15;
+
+                let div = document.createElement('div');
+                div.style.display = 'flex';
+                div.style.flexDirection = 'column';
+                div.style.alignItems = 'center';
+                div.innerHTML = `
+                    <div class="battery" style="height:100px;">
+                        <div class="charge" style="height:${hRatio}%">
+                             <div class="charge-val">${val}</div>
+                        </div>
+                    </div>
+                    <div class="day-label">${i}. Gün</div>
+                `;
+                container.appendChild(div);
+            }
+
+            let seq = [];
+            for (let i = 1; i <= 3; i++) seq.push(L.start * i);
+            document.getElementById('pattern-text').innerText = seq.join(', ') + ", ...";
+            document.getElementById('q-text').innerText = `${L.rule} ${L.target}. Günde ne kadar olur?`;
+
+            let opts = [correctAns];
+            while (opts.length < 3) {
+                let offset = (Math.floor(Math.random() * 3) + 1) * L.inc;
+                if (Math.random() > 0.5) offset = -offset;
+                let wrong = correctAns + offset;
+                if (wrong > 0 && !opts.includes(wrong)) opts.push(wrong);
+            }
+            opts.sort(() => Math.random() - 0.5);
+
+            const grid = document.getElementById('opt-grid');
+            grid.innerHTML = "";
+            opts.forEach(val => {
+                let btn = document.createElement('button');
+                btn.className = 'opt-btn';
+                btn.innerText = val + " " + L.label;
+                btn.onclick = () => handleAnswer(btn, val, correctAns, L);
+                grid.appendChild(btn);
+            });
+
+            document.getElementById('p-bar').style.width = ((currentLvl / levels.length) * 100) + "%";
+            isLocked = false;
+        }
+
+        function handleAnswer(btn, val, correct, levelData) {
+            if (isLocked) return;
+            isLocked = true;
+
+            if (val === correct) {
+                btn.classList.add('correct');
+                let solHtml = `<strong>🧐 Analiz:</strong> ${levelData.rule}<br>`;
+                solHtml += `Örüntü her adımda <strong>${levelData.inc}</strong> artıyor.<hr style="border:0;border-top:1px solid rgba(255,255,255,0.1);margin:10px 0;">`;
+                solHtml += `<strong>Hesaplama:</strong><br>`;
+                for (let i = 1; i <= levelData.target; i++) {
+                    let currentVal = levelData.start * i;
+                    let isTarget = (i === levelData.target);
+                    let style = isTarget ? "color:#00d2d3;font-weight:bold;background:rgba(0,210,211,0.15);padding:2px 5px;border-radius:4px;" : "";
+                    solHtml += `<div style="margin-bottom:4px;${style}">Adım ${i}: ${levelData.inc} x ${i} = ${currentVal} ${levelData.label} ${isTarget ? "✅" : ""}</div>`;
+                }
+                document.getElementById('solution-text').innerHTML = solHtml;
+                setTimeout(() => { openModal('solutionModal'); }, 800);
+            } else {
+                btn.classList.add('wrong');
+                setTimeout(() => { btn.classList.remove('wrong'); isLocked = false; }, 1000);
+            }
+        }
+
+        function nextLevel() {
+            closeModal('solutionModal');
+            currentLvl++;
+            loadLevel();
+        }
+
+        window.onload = startGame;
+    </script>
+</body>
+
+</html>

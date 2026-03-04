@@ -1,0 +1,279 @@
+<!-- ============================================================
+   🛡️ DOĞA KORUYUCUSU - ÖĞRENCİ KODU
+   📌 Konu: Koşullu ifadeler ve sınav sistemi
+   
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Doğa Koruyucusu - Kodlama Pratiği</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #1a1a2e;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        h2 { color: #ff9800; }
+
+        /* ===== ROZET ===== */
+        .rozet {
+            width: 100px; height: 100px;
+            background: rgba(255, 152, 0, 0.1);
+            border: 3px solid #ff9800;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 15px;
+            box-shadow: 0 0 20px rgba(255, 152, 0, 0.2);
+        }
+
+        /* ===== SORU ALANI ===== */
+        .soru-kutu {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 152, 0, 0.3);
+            padding: 20px 30px;
+            border-radius: 12px;
+            text-align: center;
+            min-width: 400px;
+            margin: 10px;
+        }
+        .soru-metin { font-size: 16px; color: #c8d6e5; margin-bottom: 15px; }
+        .puan { font-size: 20px; color: #ff9800; font-weight: bold; margin: 10px; }
+
+        .secenekler { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .secenek {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid #636e72;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+        .secenek:hover { border-color: #ff9800; background: rgba(255, 152, 0, 0.1); }
+        .secenek.dogru { background: #00b894; border-color: #00b894; }
+        .secenek.yanlis { background: #d63031; border-color: #d63031; }
+
+        .bilgi {
+            background: rgba(255, 152, 0, 0.1);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border-left: 4px solid #ff9800;
+            max-width: 500px;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+
+        button {
+            background: #ff9800;
+            color: #1a1a2e;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+        }
+        button:hover { background: #ffa726; }
+    </style>
+</head>
+<body>
+
+    <h2>🛡️ Doğa Koruyucusu - Bilgi Testi</h2>
+
+    <div class="rozet" id="rozet">🛡️</div>
+    <div class="puan" id="puan">Puan: 0 / 0</div>
+
+    <div class="soru-kutu">
+        <div class="soru-metin" id="soru">Soru yükleniyor...</div>
+        <div class="secenekler" id="secenekler"></div>
+    </div>
+
+    <button onclick="yenidenBasla()">🔄 Yeniden Başla</button>
+
+    <div class="bilgi" id="aciklama">Soruları cevaplayarak puan topla!</div>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: SORU DİZİSİ (ARRAY OF OBJECTS)
+    // ============================================================
+    // Her soru bir nesne (object): { anahtar: değer }
+    // Nesneler = Birbirleriyle ilişkili verileri gruplayan yapı
+
+    const sorular = [
+        {
+            soru: "5, 10, 15, 20, ... örüntüsünün 8. terimi kaçtır?",
+            secenekler: [35, 40, 45],
+            dogru: 40,
+            // if ile kontrol: kural = 5n → 5 × 8 = 40
+            aciklama: "Kural: 5n\n5 × 8 = 40"
+        },
+        {
+            soru: "Kuralı 3n-1 olan örüntünün 10. terimi?",
+            secenekler: [29, 30, 31],
+            dogru: 29,
+            aciklama: "Kural: 3n - 1\n3 × 10 = 30\n30 - 1 = 29"
+        },
+        {
+            soru: "1, 4, 9, 16, ... bu bir kare sayı örüntüsü. 7. terim?",
+            secenekler: [42, 49, 56],
+            dogru: 49,
+            aciklama: "Kural: n²\n7 × 7 = 49"
+        },
+        {
+            soru: "Girdi 3→11, Girdi 5→17. Kural nedir?",
+            secenekler: ["3n+2", "2n+5", "4n-1"],
+            dogru: "3n+2",
+            aciklama: "3×3+2=11 ✅\n3×5+2=17 ✅\nKural: 3n + 2"
+        },
+        {
+            soru: "2n+3 kuralının 100. terimi?",
+            secenekler: [200, 203, 205],
+            dogru: 203,
+            aciklama: "2 × 100 = 200\n200 + 3 = 203"
+        }
+    ];
+
+    // ============================================================
+    // 📚 BÖLÜM 2: DEĞİŞKENLER
+    // ============================================================
+
+    let mevcutSoru = 0;     // Şu anki soru indeksi
+    let dogruSayisi = 0;    // Doğru cevap sayısı
+
+    // ============================================================
+    // 📚 BÖLÜM 3: SORU YÜKLEME FONKSİYONU
+    // ============================================================
+
+    function soruYukle() {
+        // SON SORUDAN SONRA SONUÇ GÖSTER
+        if (mevcutSoru >= sorular.length) {
+            document.getElementById('soru').innerText = 
+                `Test bitti! ${dogruSayisi}/${sorular.length} doğru!`;
+            document.getElementById('secenekler').innerHTML = '';
+
+            // if-else ile başarı kontrolü
+            if (dogruSayisi === sorular.length) {
+                document.getElementById('aciklama').innerText = '🏅 MÜKEMMEl! Tam puan!';
+                document.getElementById('rozet').innerText = '🏅';
+            } else if (dogruSayisi >= 3) {
+                document.getElementById('aciklama').innerText = '⭐ İyi iş! Biraz daha çalış!';
+            } else {
+                document.getElementById('aciklama').innerText = '📚 Tekrar dene!';
+            }
+            return;
+        }
+
+        // Mevcut soruyu al
+        // sorular[mevcutSoru] = Diziden belirli indeksteki nesneyi al
+        const s = sorular[mevcutSoru];
+
+        document.getElementById('soru').innerText = 
+            `Soru ${mevcutSoru + 1}/${sorular.length}: ${s.soru}`;
+        
+        // Seçenekleri oluştur
+        const alan = document.getElementById('secenekler');
+        alan.innerHTML = '';
+
+        // ============================================================
+        // 📚 BÖLÜM 4: forEach DÖNGÜSÜ
+        // ============================================================
+        // forEach = Dizinin her elemanı için fonksiyon çalıştırır
+        // dizi.forEach(function(eleman) { ... })
+        
+        s.secenekler.forEach(function(secenek) {
+            let btn = document.createElement('div');
+            btn.className = 'secenek';
+            btn.innerText = secenek;
+            
+            // Tıklanınca kontrol et
+            btn.onclick = function() { cevapKontrol(secenek, s, btn); };
+            alan.appendChild(btn);
+        });
+
+        puanGoster();
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 5: CEVAP KONTROL FONKSİYONU
+    // ============================================================
+
+    function cevapKontrol(secilen, soru, buton) {
+        // === operatörü = İki değeri karşılaştırır (eşit mi?)
+        if (secilen === soru.dogru) {
+            buton.className = 'secenek dogru';
+            dogruSayisi++;
+            document.getElementById('aciklama').innerText = 
+                '✅ Doğru!\n\n' + soru.aciklama;
+        } else {
+            buton.className = 'secenek yanlis';
+            document.getElementById('aciklama').innerText = 
+                `❌ Yanlış! Doğru cevap: ${soru.dogru}\n\n${soru.aciklama}`;
+        }
+
+        // 1 saniye sonra sonraki soruya geç
+        // setTimeout = Belirtilen süre sonra fonksiyon çalıştır
+        setTimeout(function() {
+            mevcutSoru++;
+            soruYukle();
+        }, 1500);
+    }
+
+    function puanGoster() {
+        document.getElementById('puan').innerText = 
+            `Puan: ${dogruSayisi} / ${mevcutSoru}`;
+    }
+
+    function yenidenBasla() {
+        mevcutSoru = 0;
+        dogruSayisi = 0;
+        document.getElementById('rozet').innerText = '🛡️';
+        soruYukle();
+    }
+
+    // Oyunu başlat
+    soruYukle();
+    </script>
+
+    <!-- ============================================================
+    🎯 GÖREVLER (Kodu değiştirerek dene!)
+    ============================================================
+
+    GÖREV 1 (Kolay): Yeni soru ekle
+    → sorular dizisine yeni bir nesne ekle:
+    → { soru: "4n+1 kuralının 5. terimi?", secenekler: [20, 21, 25], dogru: 21, aciklama: "4×5+1=21" }
+
+    GÖREV 2 (Kolay): Rozet emojisini değiştir
+    → dogruSayisi === sorular.length koşulundaki emojiyi değiştir
+    → '🏅' yerine '🎖️' veya '👑' yaz
+
+    GÖREV 3 (Orta): Puan sistemini geliştir
+    → Her doğru cevap 10 puan olsun
+    → let puan = 0; cevap doğruysa puan += 10;
+    → Puanı rozet altında göster
+
+    GÖREV 4 (Orta): Zaman sayacı ekle
+    → Her soru için 10 saniye süre ver
+    → Süre dolunca otomatik sonraki soruya geç
+
+    GÖREV 5 (Zor): Soruları rastgele sırala
+    → sorular.sort(() => Math.random() - 0.5)
+    → Her oyunda farklı sıra!
+
+    ============================================================ -->
+
+</body>
+</html>

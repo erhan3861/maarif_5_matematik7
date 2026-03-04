@@ -1,0 +1,235 @@
+<!-- ============================================================
+   🌐 SİMÜLASYON ODASI - ÖĞRENCİ KODU
+   📌 Konu: Genel kural ile uzak adımları hesaplama
+   
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Simülasyon Odası - Kodlama Pratiği</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #0a0e1a;
+            color: #80cbc4;
+            font-family: Arial, sans-serif;
+        }
+        h2 { color: #00e5ff; }
+
+        /* ===== HOLOGRAM GÖRSELİ ===== */
+        .hologram {
+            font-size: 60px;
+            color: #00e5ff;
+            text-shadow: 0 0 20px #00e5ff;
+            margin: 20px;
+            font-family: monospace;
+            font-weight: bold;
+        }
+
+        .dizi-gorsel {
+            display: flex;
+            gap: 5px;
+            margin: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 600px;
+        }
+        .sayi-kutu {
+            width: 40px; height: 40px;
+            background: rgba(0, 229, 255, 0.1);
+            border: 1px solid #00e5ff;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #b2dfdb;
+        }
+        .sayi-kutu.hedef {
+            background: rgba(0, 229, 255, 0.3);
+            border-color: #ff9f43;
+            color: #ff9f43;
+            font-weight: bold;
+        }
+
+        .bilgi {
+            background: rgba(0, 229, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border-left: 4px solid #00e5ff;
+            max-width: 500px;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+
+        button {
+            background: #00bcd4;
+            color: #000;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+        }
+        button:hover { background: #00e5ff; }
+
+        input {
+            background: #1e1e2e;
+            border: 2px solid #00e5ff;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 18px;
+            width: 80px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>🌐 Simülasyon - Uzak Adım Hesaplama</h2>
+
+    <div class="hologram" id="sonucGorsel">---</div>
+    <div class="dizi-gorsel" id="diziGorsel"></div>
+
+    <div style="display:flex;align-items:center;gap:10px;margin:10px;">
+        <span>Kaçıncı adım?</span>
+        <input type="number" id="hedefAdim" value="20">
+        <button onclick="hesapla()">TAHMİN ET</button>
+    </div>
+
+    <div>
+        <button onclick="kuralSec(3, 0)">3n (3 katı)</button>
+        <button onclick="kuralSec(2, 1)">2n+1 (Tek sayılar)</button>
+        <button onclick="kuralSec(5, -2)">5n-2</button>
+    </div>
+
+    <div class="bilgi" id="aciklama">Bir kural seç ve uzak adımı hesapla!</div>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: GENEL KURAL NEDİR?
+    // ============================================================
+    // Örüntülerin genel kuralı: an + b
+    // a = Her adımda kaç arttığı
+    // b = Başlangıç düzeltmesi
+    // n = Adım numarası
+    //
+    // Örnek: 3, 5, 7, 9, ...
+    // Fark = 2 → a = 2
+    // İlk terim = 3 → 2×1 + b = 3 → b = 1
+    // Kural: 2n + 1
+
+    let a = 3;  // Çarpan
+    let b = 0;  // Eklenen/çıkarılan
+
+    // ============================================================
+    // 📚 BÖLÜM 2: GENEL KURAL FONKSİYONU
+    // ============================================================
+
+    // Bu fonksiyon n. adımdaki değeri hesaplar
+    function genelKural(n) {
+        return a * n + b;
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 3: KURAL SEÇİMİ
+    // ============================================================
+
+    function kuralSec(yeniA, yeniB) {
+        a = yeniA;
+        b = yeniB;
+
+        // İlk birkaç terimi göster
+        const diziAlani = document.getElementById('diziGorsel');
+        diziAlani.innerHTML = '';
+
+        let aciklama = `📌 Kural: ${a}n`;
+        if (b > 0) aciklama += ` + ${b}`;
+        if (b < 0) aciklama += ` - ${Math.abs(b)}`;
+        aciklama += '\n\nİlk 10 terim:\n';
+
+        for (let i = 1; i <= 10; i++) {
+            let deger = genelKural(i);
+
+            let kutu = document.createElement('div');
+            kutu.className = 'sayi-kutu';
+            kutu.innerText = deger;
+            diziAlani.appendChild(kutu);
+
+            aciklama += `${i}. terim: ${a}×${i}`;
+            if (b !== 0) aciklama += ` ${b >= 0 ? '+' : '-'} ${Math.abs(b)}`;
+            aciklama += ` = ${deger}\n`;
+        }
+
+        document.getElementById('aciklama').innerText = aciklama;
+        document.getElementById('sonucGorsel').innerText = '---';
+    }
+
+    // ============================================================
+    // 📚 BÖLÜM 4: UZAK ADIM HESAPLAMA
+    // ============================================================
+
+    function hesapla() {
+        let hedef = parseInt(document.getElementById('hedefAdim').value);
+        let sonuc = genelKural(hedef);
+
+        // Sonucu hologramda göster
+        document.getElementById('sonucGorsel').innerText = sonuc;
+
+        // Hesaplama adımlarını göster
+        let hesap = `\n🔮 ${hedef}. Adım Hesabı:\n`;
+        hesap += `${a} × ${hedef} = ${a * hedef}\n`;
+        if (b !== 0) {
+            hesap += `${a * hedef} ${b >= 0 ? '+' : '-'} ${Math.abs(b)} = ${sonuc}\n`;
+        }
+        hesap += `\n✅ Sonuç: ${sonuc}`;
+
+        let mevcut = document.getElementById('aciklama').innerText;
+        document.getElementById('aciklama').innerText = mevcut + hesap;
+    }
+
+    // Başlangıç kuralı
+    kuralSec(3, 0);
+    </script>
+
+    <!-- ============================================================
+    🎯 GÖREVLER (Kodu değiştirerek dene!)
+    ============================================================
+
+    GÖREV 1 (Kolay): Yeni kural butonu ekle
+    → kuralSec(4, 3) ile buton ekle
+    → 4n + 3 örüntüsünün 100. terimi kaçtır?
+
+    GÖREV 2 (Kolay): Daha fazla terim göster
+    → i <= 10 yerine i <= 20 yap
+    → 20 terimlik örüntüyü incele
+
+    GÖREV 3 (Orta): Hologram rengini sonuca göre değiştir
+    → sonuc > 100 ise renk kırmızı olsun → color: #ff6b6b
+    → sonuc <= 100 ise renk mavi kalsın
+
+    GÖREV 4 (Orta): Kuralı otomatik bul
+    → 3 terim verilsin: let t1=5, t2=8, t3=11
+    → a = t2 - t1 (fark)
+    → b = t1 - a (düzeltme)
+    → Kuralı ekrana yazdır!
+
+    GÖREV 5 (Zor): İki kuralı karşılaştır
+    → İki farklı kuralın aynı n değerindeki sonucunu kıyasla
+    → Hangisi daha hızlı büyüyor? Farkı hesapla!
+
+    ============================================================ -->
+
+</body>
+</html>

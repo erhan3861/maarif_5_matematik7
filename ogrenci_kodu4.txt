@@ -1,0 +1,201 @@
+<!-- ============================================================
+   📊 VERİ ANALİZİ - ÖĞRENCİ KODU
+   📌 Konu: Tablo okuma ve dizi (array) kullanımı
+   
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Veri Analizi - Kodlama Pratiği</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #1a1a2e;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        h2 { color: #00d2d3; }
+
+        /* ===== TABLO STİLİ ===== */
+        table {
+            border-collapse: collapse;
+            margin: 15px;
+            min-width: 400px;
+        }
+        th, td {
+            border: 1px solid #555;
+            padding: 10px 20px;
+            text-align: center;
+        }
+        th { background: rgba(0, 210, 211, 0.2); color: #00d2d3; font-size: 14px; }
+        .eksik {
+            background: rgba(255, 159, 67, 0.15);
+            border: 2px dashed #ff9f43;
+            color: #ff9f43;
+            font-weight: bold;
+        }
+        .tamamlandi {
+            background: rgba(0, 210, 211, 0.15);
+            color: #00d2d3;
+            font-weight: bold;
+        }
+
+        .bilgi {
+            background: rgba(0, 210, 211, 0.15);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border-left: 4px solid #00d2d3;
+            max-width: 500px;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+
+        button {
+            background: #00d2d3;
+            color: #1a1a2e;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+        }
+        button:hover { background: #00b4b5; }
+
+        .sonuc {
+            font-size: 18px;
+            color: #00d2d3;
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>📊 Veri Analizi - Diziler ve Tablolar</h2>
+
+    <table id="veriTablosu"></table>
+    <div class="sonuc" id="sonuc"></div>
+
+    <div>
+        <button onclick="tabloOlustur([10, 15, 20, 25, 30], 'Fidan Boyu (cm)', 3)">🌱 Fidan Verisi</button>
+        <button onclick="tabloOlustur([100, 150, 200, 250, 300], 'Ağaç Sayısı', 4)">🌳 Ağaç Verisi</button>
+        <button onclick="tabloOlustur([12, 16, 20, 24, 28], 'Öğrenci', 2)">👩‍🎓 Öğrenci Verisi</button>
+    </div>
+
+    <div class="bilgi" id="aciklama">Bir veri seti seç ve tabloyu incele!</div>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: DİZİ (ARRAY) NEDİR?
+    // ============================================================
+    // Dizi = Birden fazla değeri sıralı saklayan yapı
+    // let dizi = [değer0, değer1, değer2, ...];
+    // 
+    // ÖNEMLİ: Bilgisayar saymaya 0'dan başlar!
+    // dizi[0] = ilk eleman
+    // dizi[1] = ikinci eleman
+    // dizi.length = dizideki eleman sayısı
+
+    // ============================================================
+    // 📚 BÖLÜM 2: TABLO OLUŞTURMA FONKSİYONU
+    // ============================================================
+
+    function tabloOlustur(veriler, baslik, eksikIndex) {
+        // veriler = Sayıları içeren dizi
+        // baslik = Sütun başlığı
+        // eksikIndex = Hangi satır gizlenecek (0'dan başlar)
+
+        const tablo = document.getElementById('veriTablosu');
+        tablo.innerHTML = '';  // Tabloyu temizle
+
+        // Başlık satırı ekle
+        // innerHTML = HTML elemanının iç içeriğini değiştirir
+        tablo.innerHTML += `<tr><th>Sıra</th><th>${baslik}</th></tr>`;
+
+        // ============================================================
+        // 📚 BÖLÜM 3: DİZİYİ DÖNGÜ İLE OKUMA
+        // ============================================================
+
+        let aciklama = `📌 Veri Seti: ${baslik}\n`;
+        aciklama += `📊 Toplam ${veriler.length} kayıt\n\n`;
+
+        // Fark hesaplama
+        // Ardışık elemanlar arasındaki fark
+        let fark = veriler[1] - veriler[0];
+        aciklama += `Her satırda +${fark} artıyor\n\n`;
+
+        for (let i = 0; i < veriler.length; i++) {
+            let deger = veriler[i];
+            let hucreClass = '';
+            let gosterilen = deger;
+
+            // Eksik olan satırı işaretle
+            if (i === eksikIndex) {
+                hucreClass = 'eksik';
+                gosterilen = '?';
+            }
+
+            tablo.innerHTML += `<tr>
+                <td>${i + 1}</td>
+                <td class="${hucreClass}">${gosterilen}</td>
+            </tr>`;
+
+            aciklama += `${i + 1}. Satır: ${deger}`;
+            if (i === eksikIndex) aciklama += ' ← EKSİK!';
+            aciklama += '\n';
+        }
+
+        // ============================================================
+        // 📚 BÖLÜM 4: EKSİK VERİYİ HESAPLAMA
+        // ============================================================
+        
+        let eksikDeger = veriler[eksikIndex];
+        document.getElementById('sonuc').innerText = 
+            `Eksik veri: ${eksikDeger} (Fark: +${fark})`;
+        
+        document.getElementById('aciklama').innerText = aciklama;
+    }
+
+    // Başlangıç verisi
+    tabloOlustur([10, 15, 20, 25, 30], 'Fidan Boyu (cm)', 3);
+    </script>
+
+    <!-- ============================================================
+    🎯 GÖREVLER (Kodu değiştirerek dene!)
+    ============================================================
+
+    GÖREV 1 (Kolay): Yeni veri seti ekle
+    → Buton ekle: tabloOlustur([5, 10, 15, 20, 25], 'Sıcaklık', 2)
+    → Eksik veri kaç olmalı?
+
+    GÖREV 2 (Kolay): Dizi uzunluğunu göster
+    → console.log(veriler.length) satırı ekle
+    → Tarayıcı konsolunda (F12) sonucu gör
+
+    GÖREV 3 (Orta): Toplam değeri hesapla
+    → let toplam = 0;
+    → Döngü içinde: toplam += deger;
+    → Sonucu ekranda göster
+
+    GÖREV 4 (Orta): Ortalama hesapla
+    → Toplam / veriler.length formülünü kullan
+    → Ortalamanın altındaki değerleri farklı renkle göster
+
+    GÖREV 5 (Zor): Eksik veriyi otomatik bul
+    → Fark sabitini kullanarak eksik hücreyi otomatik doldur
+    → veriler[eksikIndex-1] + fark = ?
+    → Sonra hücreyi "tamamlandi" sınıfıyla yeşil yap
+
+    ============================================================ -->
+
+</body>
+</html>

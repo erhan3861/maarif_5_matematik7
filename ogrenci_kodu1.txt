@@ -1,0 +1,220 @@
+<!-- ============================================================
+   🔋 ENERJİ DEPOSU - ÖĞRENCİ KODU
+   📌 Konu: Sayı örüntülerini hesaplama
+   
+   Bu kodu Talent14 editörüne yapıştır ve çalıştır!
+   Sonra aşağıdaki GÖREVLERİ tamamla.
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Enerji Deposu - Kodlama Pratiği</title>
+    <style>
+        /* ===== ARKA PLAN VE GENEL STIL ===== */
+        body {
+            margin: 0;
+            display: flex;            /* Elemanları yan yana dizer */
+            flex-direction: column;   /* Elemanları alt alta dizer */
+            align-items: center;      /* Yatayda ortalar */
+            background: #1a1a2e;      /* Koyu mavi arka plan */
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        h2 { color: #00d2d3; }
+
+        /* ===== BATARYA ALANI ===== */
+        .batarya-alan {
+            display: flex;           /* Yan yana dizer */
+            gap: 15px;              /* Aralarında boşluk bırakır */
+            margin: 20px;
+        }
+
+        .batarya {
+            width: 60px;
+            background: #2d3436;
+            border: 3px solid #555;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Batarya başlığı */
+        .batarya::after {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: 25%;
+            width: 50%;
+            height: 6px;
+            background: #555;
+            border-radius: 3px 3px 0 0;
+        }
+
+        .doluluk {
+            width: 100%;
+            background: linear-gradient(to top, #00d2d3, #54a0ff);
+            transition: height 0.5s;    /* Animasyonlu geçiş */
+        }
+
+        .etiket {
+            text-align: center;
+            font-size: 14px;
+            color: #8395a7;
+            margin-top: 5px;
+        }
+
+        /* ===== BİLGİ KUTUSU ===== */
+        .bilgi {
+            background: rgba(0, 210, 211, 0.15);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border-left: 4px solid #00d2d3;
+            max-width: 500px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* ===== BUTON STİLİ ===== */
+        button {
+            background: #00d2d3;
+            color: #1a1a2e;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+        }
+        button:hover { background: #00b4b5; }
+
+        .sonuc {
+            font-size: 20px;
+            color: #00d2d3;
+            font-weight: bold;
+            margin: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>🔋 Enerji Deposu - Sayı Örüntüsü</h2>
+
+    <div class="batarya-alan" id="bataryalar">
+        <!-- Bataryalar JavaScript ile oluşturulacak -->
+    </div>
+
+    <div class="sonuc" id="sonuc">Kaç gün görmek istiyorsun?</div>
+
+    <div>
+        <button onclick="oruntuHesapla(5, 5)">+5 Örüntüsü</button>
+        <button onclick="oruntuHesapla(10, 4)">+10 Örüntüsü</button>
+        <button onclick="oruntuHesapla(3, 6)">+3 Örüntüsü</button>
+    </div>
+
+    <div class="bilgi" id="aciklama">
+        Bir butonuna bas ve enerji deposunun nasıl dolduğunu gör!
+    </div>
+
+    <script>
+    // ============================================================
+    // 📚 BÖLÜM 1: DEĞİŞKENLER
+    // ============================================================
+    
+    // let = Değeri değişebilecek bir değişken tanımlar
+    // const = Değeri sabit kalacak bir değişken tanımlar
+
+    // ============================================================
+    // 📚 BÖLÜM 2: ÖRÜNTÜ HESAPLAMA FONKSİYONU
+    // ============================================================
+
+    // Fonksiyon = Belirli bir işi yapan, tekrar kullanılabilir kod bloğu
+    // function fonksiyonAdı(parametre1, parametre2) { ... }
+    
+    function oruntuHesapla(artis, gunSayisi) {
+        // artis = Her gün ne kadar artacak
+        // gunSayisi = Kaç gün hesaplanacak
+
+        const bataryaAlani = document.getElementById('bataryalar');
+        bataryaAlani.innerHTML = '';  // Önceki bataryaları temizle
+
+        let toplam = 0;  // Toplam enerji
+        let aciklamaMetni = '';
+
+        // ============================================================
+        // 📚 BÖLÜM 3: FOR DÖNGÜSÜ
+        // ============================================================
+        // for döngüsü = Belirli sayıda tekrar eden işlem
+        // for (başlangıç; koşul; artış) { ... }
+        
+        for (let gun = 1; gun <= gunSayisi; gun++) {
+            // Her adımda artış miktarı kadar ekle
+            toplam = artis * gun;
+
+            // Batarya görselini oluştur
+            let yukseklik = (toplam / (artis * gunSayisi)) * 100;
+            if (yukseklik > 100) yukseklik = 100;
+
+            // createElement = Yeni HTML elemanı oluşturur
+            let kutu = document.createElement('div');
+            kutu.style.display = 'flex';
+            kutu.style.flexDirection = 'column';
+            kutu.style.alignItems = 'center';
+
+            kutu.innerHTML = `
+                <div class="batarya" style="height:100px;">
+                    <div class="doluluk" style="height:${yukseklik}%"></div>
+                </div>
+                <div class="etiket">${gun}. Gün<br><b>${toplam}</b></div>
+            `;
+            bataryaAlani.appendChild(kutu);
+
+            // Açıklama metnini oluştur
+            aciklamaMetni += `${gun}. Gün: ${artis} × ${gun} = ${toplam}\n`;
+        }
+
+        // Sonucu göster
+        document.getElementById('sonuc').innerText = 
+            `Toplam: ${toplam} birim (${gunSayisi}. günde)`;
+        
+        document.getElementById('aciklama').innerText = 
+            `📌 Kural: Her gün +${artis} ekleniyor\n\n${aciklamaMetni}`;
+    }
+    </script>
+
+    <!-- ============================================================
+    🎯 GÖREVLER (Kodu değiştirerek dene!)
+    ============================================================
+
+    GÖREV 1 (Kolay): Yeni bir buton ekle
+    → +7 Örüntüsü butonu ekle: oruntuHesapla(7, 5)
+    → Sonuçlar ne oldu?
+
+    GÖREV 2 (Kolay): Batarya rengini değiştir
+    → .doluluk sınıfındaki background rengini değiştir
+    → '#00d2d3' yerine '#ff6b6b' (kırmızı) dene
+
+    GÖREV 3 (Orta): Gün sayısını artır
+    → oruntuHesapla(5, 5) yerine oruntuHesapla(5, 8) yaz
+    → 8. günde toplam ne kadar oldu?
+
+    GÖREV 4 (Orta): Azalan bir örüntü yap
+    → Yeni buton: oruntuHesapla(-3, 5)
+    → Ne oluyor? Negatif değerler görüyor musun?
+
+    GÖREV 5 (Zor): Çarpma ile büyüyen örüntü
+    → toplam = artis * gun satırını bul
+    → toplam = artis * gun * gun yap
+    → Sonuçlar nasıl değişti? Bu karesini alma!
+
+    ============================================================ -->
+
+</body>
+</html>

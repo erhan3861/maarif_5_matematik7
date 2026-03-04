@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veri Analizi - Tablo Okuma</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Fredoka:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #121212;
+            color: #fff;
+            font-family: 'Fredoka', sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh
+        }
+
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(0deg, transparent 24%, rgba(0, 255, 255, .05) 25%, rgba(0, 255, 255, .05) 26%, transparent 27%, transparent 74%, rgba(0, 255, 255, .05) 75%, rgba(0, 255, 255, .05) 76%, transparent 77%), linear-gradient(90deg, transparent 24%, rgba(0, 255, 255, .05) 25%, rgba(0, 255, 255, .05) 26%, transparent 27%, transparent 74%, rgba(0, 255, 255, .05) 75%, rgba(0, 255, 255, .05) 76%, transparent 77%);
+            background-size: 50px 50px;
+            z-index: -1
+        }
+
+        .hud-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(13, 21, 48, 0.95);
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            border-bottom: 1px solid rgba(0, 210, 211, 0.2)
+        }
+
+        .hud-title {
+            font-family: 'Orbitron';
+            font-size: 0.9rem;
+            color: #00d2d3
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Fredoka';
+            font-size: 0.85rem
+        }
+
+        .hud-btn:hover {
+            background: #00d2d3;
+            color: #000
+        }
+
+        .btn-code {
+            border-color: #a29bfe;
+            color: #a29bfe
+        }
+
+        .btn-code:hover {
+            background: #a29bfe;
+            color: #000
+        }
+
+        .scene-container {
+            width: 100%;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            margin-top: 50px
+        }
+
+        .tablet-frame {
+            width: 600px;
+            max-width: 90%;
+            background: #1e1e2e;
+            border-radius: 20px;
+            padding: 15px;
+            box-shadow: 0 0 30px rgba(0, 210, 211, 0.1);
+            border: 1px solid rgba(0, 210, 211, 0.2)
+        }
+
+        .tablet-screen {
+            width: 100%;
+            background: #0d1117;
+            border-radius: 12px;
+            overflow: hidden
+        }
+
+        .app-header {
+            background: rgba(0, 210, 211, 0.15);
+            color: #00d2d3;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Orbitron';
+            font-size: 0.85rem
+        }
+
+        .app-content {
+            padding: 15px
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem
+        }
+
+        th,
+        td {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 8px;
+            text-align: center
+        }
+
+        th {
+            background: rgba(0, 210, 211, 0.1);
+            color: #00d2d3;
+            font-family: 'Orbitron';
+            font-size: 0.8rem
+        }
+
+        tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.02)
+        }
+
+        .missing-cell {
+            background: rgba(255, 159, 67, 0.15);
+            border: 2px dashed #ff9f43;
+            font-weight: bold;
+            color: #ff9f43
+        }
+
+        .input-area {
+            margin-top: 15px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 10px;
+            border-radius: 8px
+        }
+
+        .answer-input {
+            background: #1e1e2e;
+            border: 2px solid #00d2d3;
+            color: #fff;
+            font-size: 1.3rem;
+            padding: 6px;
+            width: 80px;
+            font-family: 'Orbitron';
+            text-align: center;
+            border-radius: 6px;
+            outline: none
+        }
+
+        .btn-predict {
+            background: #00d2d3;
+            color: #10142b;
+            border: none;
+            padding: 8px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: 'Orbitron';
+            border-radius: 25px;
+            transition: 0.3s
+        }
+
+        .btn-predict:hover {
+            box-shadow: 0 0 15px rgba(0, 210, 211, 0.5);
+            transform: scale(1.05)
+        }
+
+        .progress-container {
+            width: 50%;
+            height: 14px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-top: 15px;
+            overflow: hidden;
+            border: 1px solid #555
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #00d2d3, #54a0ff);
+            transition: width 0.5s
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000
+        }
+
+        .modal-card {
+            background: #10142b;
+            border-radius: 15px;
+            padding: 22px;
+            max-width: 480px;
+            width: 90%;
+            position: relative;
+            color: #c8d6e5;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-left: 4px solid #00d2d3;
+            text-align: center
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: rgba(255, 255, 255, 0.5)
+        }
+
+        .modal-close:hover {
+            color: #f44336
+        }
+
+        .modal-title {
+            font-family: 'Orbitron';
+            color: #00d2d3;
+            margin: 0 0 15px 0;
+            font-size: 1.1rem
+        }
+
+        .solution-box {
+            background: rgba(0, 210, 211, 0.1);
+            border-left: 4px solid #00d2d3;
+            padding: 15px;
+            text-align: left;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.9rem;
+            line-height: 1.6
+        }
+
+        .next-btn {
+            background: #00d2d3;
+            color: #10142b;
+            padding: 10px 25px;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: 0.3s
+        }
+
+        .next-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(0, 210, 211, 0.5)
+        }
+
+        .copy-btn {
+            padding: 8px 18px;
+            background: #238636;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Fredoka'
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-grid"></div>
+    <div class="hud-bar">
+        <button class="hud-btn" onclick="menuyeDon()">⌂ MENÜ</button>
+        <span class="hud-title">📊 VERİ ANALİZİ</span>
+        <div style="display:flex;gap:8px;">
+            <button class="hud-btn" onclick="openModal('missionModal')">📜 GÖREV</button>
+            <button class="hud-btn btn-code" onclick="openModal('codeModal')">💻 KODLA</button>
+            <button class="hud-btn" onclick="toggleFullScreen()" id="screenBtn">⛶</button>
+        </div>
+    </div>
+
+    <div class="scene-container">
+        <div class="tablet-frame">
+            <div class="tablet-screen">
+                <div class="app-header"><span style="font-size:1.2rem;">📊</span><span>Climate_Data_Log.csv</span></div>
+                <div class="app-content">
+                    <table id="data-table"></table>
+                    <div class="input-area" id="input-area">
+                        <div style="font-size:1rem;color:#8395a7;">Eksik Veri:</div>
+                        <input type="number" class="answer-input" id="user-ans" placeholder="?">
+                        <button class="btn-predict" onclick="checkAnswer()">KAYDET</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="p-bar"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="missionModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('missionModal')">×</button>
+            <h3 class="modal-title">📊 GÖREV: VERİ ANALİZİ</h3>
+            <p><b style="color:#00d2d3;">MAT.5.2.3</b> — Tablodaki örüntüyü bul ve eksik veriyi tamamla.</p>
+            <hr style="border-color:rgba(255,255,255,0.1);margin:15px 0;">
+            <p>📌 Tablodaki sayı değişimini incele ve eksik olan veriyi hesapla!</p>
+            <p>💡 Fark sabit ise: Eksik = Başlangıç + (Satır-1) × Fark</p>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="codeModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('codeModal')">×</button>
+            <h3 class="modal-title">💻 KOD LABORATUVARI</h3>
+            <p style="font-size:0.85rem;">Tablo verilerini analiz eden bir program yazmak ister misin? "Kodu Kopyala"
+                butonuna bas ve Talent14 editörüne yapıştır!</p>
+            <div style="display:flex;justify-content:center;gap:10px;margin-top:15px;">
+                <button class="copy-btn" onclick="kopyala()" style="padding:10px 15px;font-weight:bold;">📄 KODU
+                    KOPYALA</button>
+                <a href="https://app.talent14.com/codeEditor" target="_blank"
+                    style="display:flex;align-items:center;justify-content:center;background:#ff9f43;color:#10142b;border-radius:6px;text-decoration:none;font-size:0.85rem;padding:10px 15px;font-weight:bold;">💻
+                    EDİTÖRDE DENE</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="solutionModal">
+        <div class="modal-card">
+            <h3 class="modal-title">📈 TABLO ANALİZİ</h3>
+            <div class="solution-box" id="solution-text"></div>
+            <button class="next-btn" onclick="nextLevel()">SONRAKİ SEVİYE ❯</button>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) { document.getElementById(id).style.display = 'flex' }
+        function closeModal(id) { document.getElementById(id).style.display = 'none' }
+        window.onclick = (e) => { if (e.target.classList.contains('modal-overlay')) closeModal(e.target.id) };
+        function menuyeDon() { if (window.parent !== window) window.parent.postMessage({ tip: 'MENUYE_DON' }, '*'); else window.location.href = 'index.html' }
+        function gorevTamamla() { if (window.parent !== window) window.parent.postMessage({ tip: 'GOREV_TAMAM', id: 4, harf: 'N' }, '*'); else window.location.href = 'index.html' }
+        function toggleFullScreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { }); else document.exitFullscreen() }
+        document.addEventListener('fullscreenchange', () => { document.getElementById('screenBtn').innerText = document.fullscreenElement ? '↙' : '⛶' });
+        function kopyala() { fetch('ogrenci_kodu4.txt').then(r => r.text()).then(t => { navigator.clipboard.writeText(t).then(() => alert('✅ Kopyalandı!')).catch(() => alert('Hata!')) }).catch(() => alert('Bulunamadı!')) }
+
+        const levels = [
+            { headers: ["Hafta", "Fidan Boyu (cm)"], start: 10, inc: 5, missingIdx: 3, rows: 5, text: "periyodik büyüme" },
+            { headers: ["Saat", "Sıcaklık (°C)"], start: 20, inc: 2, missingIdx: 2, rows: 4, text: "ısınma eğilimi" },
+            { headers: ["Yıl", "Ağaç Sayısı"], start: 100, inc: 50, missingIdx: 4, rows: 5, text: "ormanlaşma hızı" },
+            { headers: ["Defo", "İskonto (TL)"], start: 5, inc: 5, missingIdx: 3, rows: 5, text: "fire oranı" },
+            { headers: ["Grup", "Öğrenci Sayısı"], start: 12, inc: 4, missingIdx: 2, rows: 4, text: "kontenjan artışı" }
+        ];
+
+        let currentLvl = 0; let isLocked = false;
+        function startGame() { currentLvl = 0; loadLevel() }
+
+        function loadLevel() {
+            if (currentLvl >= levels.length) { setTimeout(() => { gorevTamamla() }, 500); return }
+            const L = levels[currentLvl];
+            const table = document.getElementById('data-table');
+            table.innerHTML = "";
+            document.getElementById('user-ans').value = "";
+
+            table.innerHTML += `<tr><th>${L.headers[0]}</th><th>${L.headers[1]}</th></tr>`;
+            for (let i = 1; i <= L.rows; i++) {
+                let val = L.start + (i - 1) * L.inc;
+                let valCell = (i === L.missingIdx) ? `<span class="missing-cell" style="padding:3px 8px;border-radius:4px;">?</span>` : val;
+                table.innerHTML += `<tr><td>${i}</td><td>${valCell}</td></tr>`;
+            }
+            document.getElementById('p-bar').style.width = ((currentLvl / levels.length) * 100) + "%";
+            isLocked = false;
+        }
+
+        function checkAnswer() {
+            if (isLocked) return;
+            const L = levels[currentLvl];
+            const correctAns = L.start + (L.missingIdx - 1) * L.inc;
+            const userAns = parseInt(document.getElementById('user-ans').value);
+            if (userAns === correctAns) {
+                isLocked = true;
+                let solHtml = `<strong>📊 Analiz:</strong> Tabloda her satırda değer <strong>${L.inc}</strong> artmaktadır.<br><br><strong>Hesaplama:</strong><br>1. Satır: ${L.start}<br>`;
+                for (let i = 2; i <= L.missingIdx; i++) {
+                    let v = L.start + (i - 1) * L.inc;
+                    if (i === L.missingIdx) { solHtml += `<div style="background:rgba(255,159,67,0.1);padding:5px;border-radius:5px;font-weight:bold;color:#ff9f43;display:inline-block;margin-top:5px;">${i}. Satır (Eksik): ${v} ✅</div><br>` }
+                    else { solHtml += `${i}. Satır: ${v}<br>` }
+                }
+                document.getElementById('solution-text').innerHTML = solHtml;
+                setTimeout(() => { openModal('solutionModal') }, 800);
+            } else {
+                const ia = document.getElementById('input-area');
+                ia.style.transform = "translateX(5px)"; setTimeout(() => ia.style.transform = "translateX(-5px)", 50);
+                setTimeout(() => ia.style.transform = "translateX(5px)", 100); setTimeout(() => ia.style.transform = "translateX(0)", 150);
+            }
+        }
+
+        function nextLevel() { closeModal('solutionModal'); currentLvl++; loadLevel() }
+        document.getElementById('user-ans').addEventListener('keypress', function (e) { if (e.key === 'Enter') checkAnswer() });
+        window.onload = startGame;
+    </script>
+</body>
+
+</html>
